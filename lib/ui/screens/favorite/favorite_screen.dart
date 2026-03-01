@@ -1,29 +1,33 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
- 
+import 'package:w5/ui/states/settings_state.dart';
+
 import '../../../data/repositories/songs/song_repository.dart';
 import '../../../model/songs/song.dart';
 import '../../theme/theme.dart';
-import '../../states/player_state.dart'; // [ADDED] Import PlayerState
+import '../../states/player_state.dart';
 
-class LibraryScreen extends StatelessWidget {
-  const LibraryScreen({super.key});
+class FavoriteScreen extends StatelessWidget {
+  const FavoriteScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    // 1- Read the global song repository
+    // 1- Read the globbal song repository
     SongRepository songRepository = context.read<SongRepository>();
     List<Song> songs = songRepository.fetchSongs();
+
+    AppSettingsState settingstate = context.read<AppSettingsState>();
+
+    /// Watch the global player state so the list rebuilds when the song changes
     PlayerState playerState = context.watch<PlayerState>();
- 
-   
+
     return Container(
-    
+      color: settingstate.theme.backgroundColor,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           SizedBox(height: 16),
-          Text("Library", style: AppTextStyles.heading),
+          Text("Favorite", style: AppTextStyles.heading),
 
           SizedBox(height: 50),
 
@@ -32,16 +36,9 @@ class LibraryScreen extends StatelessWidget {
               itemCount: songs.length,
               itemBuilder: (context, index) => SongTile(
                 song: songs[index],
-                /// isPlaying: true only when this song is the current song in PlayerState
+
+                ///true when this song matches the current song in PlayerState
                 isPlaying: playerState.currentSong?.id == songs[index].id,
-                onTap: () {
-                  /// if the song is already playing → stop, otherwise start it
-                  if (playerState.currentSong?.id == songs[index].id) {
-                    playerState.stop();
-                  } else {
-                    playerState.start(songs[index]);
-                  }
-                },
               ),
             ),
           ),
@@ -52,21 +49,14 @@ class LibraryScreen extends StatelessWidget {
 }
 
 class SongTile extends StatelessWidget {
-  const SongTile({
-    super.key,
-    required this.song,
-    required this.isPlaying,
-    required this.onTap,
-  });
+  const SongTile({super.key, required this.song, required this.isPlaying});
 
   final Song song;
   final bool isPlaying;
-  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      onTap: onTap,
       title: Text(song.title),
       trailing: Text(
         isPlaying ? "Playing" : "",
